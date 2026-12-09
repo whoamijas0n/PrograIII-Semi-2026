@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "avoid-ai-design": {
+      "commit": "2cac8120da96b10101b38b4a3941ae3d781e6326",
+      "computedHash": "491e2fafdf80b0e3843eae040bdaa4ae562cfd8291f3f3c1bb6a0a7fd659e805",
+      "skillPath": "SKILL.md",
+      "source": "funboy322/avoid-ai-design",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

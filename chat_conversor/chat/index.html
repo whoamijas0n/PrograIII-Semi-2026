@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Conversor térmico de grados Celsius a Fahrenheit y Kelvin conectado al servidor local de Programación Computacional III.">
+  <title>Conversor térmico — Sistema Académico</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314181C'/%3E%3Crect x='13' y='5' width='6' height='16' rx='3' fill='%23FFFFFF'/%3E%3Ccircle cx='16' cy='23' r='5' fill='%23B41B2B'/%3E%3Crect x='14.5' y='11' width='3' height='12' rx='1.5' fill='%23B41B2B'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ground: #f4f4f5;
+      --surface: #ffffff;
+      --recess: #ebedf0;
+      --border: #d4d8de;
+      --border-strong: #9aa2ac;
+      --ink: #14181c;
+      --ink-muted: #4c545d;
+      --thermal-hot: #b41b2b;
+      --thermal-hot-soft: #fae8ea;
+      --thermal-cold: #0d5e96;
+      --thermal-cold-soft: #e6f1f8;
+      --thermal-temperate: #2b333b;
+      --focus-ring: #b41b2b;
+      --font-display: "Barlow Semi Condensed", "Liberation Sans Narrow", "Helvetica Neue", sans-serif;
+      --font-body: "IBM Plex Sans", "Noto Sans", "Segoe UI", sans-serif;
+      --ease-instrument: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--ground);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--ground);
+      color: var(--ink);
+    }
+
+    .topbar {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--ink);
+    }
+
+    .brand:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 4px;
+      border-radius: 2px;
+    }
+
+    .brand-name {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-course {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .topbar-scope {
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .workspace {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 3.5rem;
+    }
+
+    .bench {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+      gap: 2rem;
+      align-items: start;
+    }
+
+    .instrument-primary {
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    .instrument-header h1 {
+      margin: 0 0 0.5rem;
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4vw, 2.85rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .instrument-header p {
+      margin: 0;
+      max-width: 56ch;
+      font-size: 0.975rem;
+      color: var(--ink-muted);
+    }
+
+    .control-plate {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem;
+    }
+
+    .field-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.75rem;
+      align-items: stretch;
+    }
+
+    .input-housing {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 4px;
+      transition: border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .input-housing:focus-within {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(180, 27, 43, 0.16);
+    }
+
+    .input-housing.is-invalid {
+      border-color: var(--thermal-hot);
+      background-color: var(--thermal-hot-soft);
+    }
+
+    .input-celsius {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 0.75rem 3.25rem 0.75rem 0.95rem;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      appearance: textfield;
+    }
+
+    .input-celsius::-webkit-outer-spin-button,
+    .input-celsius::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .input-celsius::placeholder {
+      color: #76808a;
+      font-weight: 500;
+    }
+
+    .input-celsius:focus {
+      outline: none;
+    }
+
+    .input-celsius:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: -2px;
+      border-radius: 3px;
+    }
+
+    .unit-tag {
+      position: absolute;
+      right: 0.9rem;
+      font-family: var(--font-display);
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .btn-convert {
+      border: 1.5px solid var(--ink);
+      border-radius: 4px;
+      background-color: var(--ink);
+      color: #ffffff;
+      padding: 0 1.5rem;
+      min-height: 3.35rem;
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
+      white-space: nowrap;
+    }
+
+    .btn-convert:hover:not(:disabled) {
+      background-color: #283038;
+      border-color: #283038;
+    }
+
+    .btn-convert:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-convert:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-convert:disabled {
+      opacity: 0.62;
+      cursor: wait;
+    }
+
+    .status-line {
+      margin-top: 0.75rem;
+      min-height: 1.4rem;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-line[data-tone="error"] {
+      color: var(--thermal-hot);
+      font-weight: 500;
+    }
+
+    .status-line[data-tone="ok"] {
+      color: var(--ink);
+    }
+
+    .status-line[data-tone="warn"] {
+      color: var(--thermal-cold);
+      font-weight: 500;
+    }
+
+    .presets-block {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--recess);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .presets-caption {
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+      margin-right: 0.25rem;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background-color: var(--ground);
+      color: var(--ink);
+      padding: 0.35rem 0.65rem;
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--ink);
+      background-color: var(--surface);
+    }
+
+    .preset-btn:active {
+      background-color: var(--recess);
+    }
+
+    .preset-btn:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .preset-btn[aria-pressed="true"] {
+      background-color: var(--ink);
+      border-color: var(--ink);
+      color: #ffffff;
+    }
+
+    .readouts-section {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .section-bar {
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      background-color: #fafafb;
+    }
+
+    .section-bar h2 {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .regime-readout {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .regime-readout[data-regime="cold"] {
+      color: var(--thermal-cold);
+    }
+
+    .regime-readout[data-regime="hot"] {
+      color: var(--thermal-hot);
+    }
+
+    .regime-readout[data-regime="temperate"] {
+      color: var(--thermal-temperate);
+    }
+
+    .readouts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .readout-cell {
+      padding: 1.4rem 1.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .readout-cell + .readout-cell {
+      border-left: 1px solid var(--border);
+    }
+
+    .readout-scale {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .readout-value {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.2vw, 2.65rem);
+      font-weight: 700;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      transition: color 180ms ease;
+    }
+
+    .readout-value.is-idle {
+      color: #76808a;
+    }
+
+    .readout-formula {
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .history-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .btn-clear {
+      border: 0;
+      background: transparent;
+      padding: 0.2rem 0.35rem;
+      font-family: var(--font-body);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      color: var(--ink);
+    }
+
+    .btn-clear:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .btn-clear[hidden] {
+      display: none;
+    }
+
+    .history-table-wrap {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 0.65rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--recess);
+    }
+
+    .history-table th {
+      font-weight: 600;
+      color: var(--ink-muted);
+      background-color: #fafafb;
+    }
+
+    .history-table tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .history-table td.num,
+    .history-table th.num {
+      text-align: right;
+    }
+
+    .history-empty {
+      padding: 1rem 1.25rem;
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    .thermometer-plate {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 1.5rem 1.25rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .plate-heading {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--recess);
+    }
+
+    .plate-heading h2 {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .plate-range {
+      font-size: 0.8125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-muted);
+    }
+
+    .thermo-svg {
+      width: 100%;
+      max-width: 236px;
+      height: auto;
+      display: block;
+    }
+
+    .thermo-column {
+      transition: y 300ms var(--ease-instrument), height 300ms var(--ease-instrument), fill 220ms ease;
+    }
+
+    .thermo-bulb {
+      transition: fill 220ms ease;
+    }
+
+    .thermo-pointer {
+      transition: transform 300ms var(--ease-instrument), opacity 180ms ease;
+    }
+
+    .thermo-footnote {
+      width: 100%;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--recess);
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      font-size: 0.84rem;
+    }
+
+    .thermo-state-label {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .thermo-state-detail {
+      color: var(--ink-muted);
+    }
+
+    .page-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .footer-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 820px) {
+      .workspace {
+        padding: 1.5rem 1rem 2.5rem;
+      }
+
+      .bench {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+
+      .thermometer-plate {
+        order: 2;
+      }
+
+      .thermo-svg {
+        max-width: 210px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+
+      .readouts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .readout-cell + .readout-cell {
+        border-left: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .topbar-inner,
+      .footer-inner {
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-name">Sistema Académico</span>
+        <span class="brand-course">Programación Computacional III</span>
+      </a>
+      <span class="topbar-scope">Celsius a Fahrenheit y Kelvin</span>
+    </div>
+  </header>
+
+  <main class="workspace" id="conversor_grados">
+    <div class="bench">
+      <div class="instrument-primary">
+        <div class="instrument-header">
+          <h1>Conversor de temperatura</h1>
+          <p>Ingresa un valor en grados Celsius para calcular su equivalencia exacta en Fahrenheit y Kelvin mediante el servidor local.</p>
+        </div>
+
+        <section class="control-plate" aria-label="Entrada de temperatura">
+          <form id="frmConversor" novalidate>
+            <label for="txtGradosCelsius" class="field-label">Temperatura en Celsius</label>
+            <div class="input-row">
+              <div class="input-housing" id="inputHousing">
+                <input
+                  type="number"
+                  step="any"
+                  inputmode="decimal"
+                  id="txtGradosCelsius"
+                  name="celsius"
+                  class="input-celsius"
+                  placeholder="Ej. 25"
+                  autocomplete="off"
+                  aria-describedby="statusMessage"
+                  required
+                >
+                <span class="unit-tag" aria-hidden="true">°C</span>
+              </div>
+              <button type="submit" id="btnConvertir" class="btn-convert">Convertir</button>
+            </div>
+
+            <div id="statusMessage" class="status-line" role="status" aria-live="polite" data-tone="neutral">
+              Escribe un número o selecciona un punto de referencia físico.
+            </div>
+
+            <div class="presets-block" role="group" aria-label="Puntos de referencia físicos">
+              <span class="presets-caption">Referencias:</span>
+              <button type="button" class="preset-btn" data-celsius="-40" aria-pressed="false">−40 °C cruce °C/°F</button>
+              <button type="button" class="preset-btn" data-celsius="0" aria-pressed="false">0 °C congelación</button>
+              <button type="button" class="preset-btn" data-celsius="20" aria-pressed="false">20 °C ambiente</button>
+              <button type="button" class="preset-btn" data-celsius="37" aria-pressed="false">37 °C corporal</button>
+              <button type="button" class="preset-btn" data-celsius="100" aria-pressed="false">100 °C ebullición</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="readouts-section" aria-label="Resultados de conversión">
+          <div class="section-bar">
+            <h2>Lectura calibrada</h2>
+            <span id="lblRegimen" class="regime-readout" data-regime="idle">En espera de lectura</span>
+          </div>
+          <div class="readouts-grid" aria-live="polite">
+            <div class="readout-cell">
+              <span class="readout-scale">Escala Fahrenheit</span>
+              <span id="lblGradosFahrenheit" class="readout-value is-idle">— °F</span>
+              <span id="lblFormulaFahrenheit" class="readout-formula">Fórmula: °C × 1.8 + 32</span>
+            </div>
+            <div class="readout-cell">
+              <span class="readout-scale">Escala Kelvin</span>
+              <span id="lblGradosKelvin" class="readout-value is-idle">— K</span>
+              <span id="lblFormulaKelvin" class="readout-formula">Fórmula: °C + 273.15</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="history-section" aria-label="Historial de conversiones">
+          <div class="history-header">
+            <h2>Registro de sesión</h2>
+            <button type="button" id="btnLimpiarHistorial" class="btn-clear" hidden>Limpiar registro</button>
+          </div>
+          <div class="history-table-wrap">
+            <p id="historyEmpty" class="history-empty">Las conversiones que ejecutes aparecerán aquí para compararlas.</p>
+            <table class="history-table" id="historyTable" hidden>
+              <thead>
+                <tr>
+                  <th scope="col" class="num">Celsius</th>
+                  <th scope="col" class="num">Fahrenheit</th>
+                  <th scope="col" class="num">Kelvin</th>
+                  <th scope="col">Estado del agua (1 atm)</th>
+                </tr>
+              </thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <aside class="thermometer-plate" aria-label="Termómetro calibrado en vivo">
+        <div class="plate-heading">
+          <h2>Columna térmica</h2>
+          <span class="plate-range">−50 a 150 °C</span>
+        </div>
+
+        <svg class="thermo-svg" viewBox="0 0 180 332" role="img" aria-labelledby="thermoSvgTitle thermoSvgDesc">
+          <title id="thermoSvgTitle">Termómetro de laboratorio graduado en Celsius y Fahrenheit</title>
+          <desc id="thermoSvgDesc">Escala comparativa de menos 50 a 150 grados Celsius junto a su equivalencia en grados Fahrenheit.</desc>
+
+          <text x="56" y="18" text-anchor="end" font-family="Barlow Semi Condensed, sans-serif" font-size="13" font-weight="700" fill="#14181c">°C</text>
+          <text x="124" y="18" text-anchor="start" font-family="Barlow Semi Condensed, sans-serif" font-size="13" font-weight="700" fill="#14181c">°F</text>
+
+          <g id="scaleTicks"></g>
+
+          <circle cx="90" cy="296" r="23" fill="#f4f4f5" stroke="#9aa2ac" stroke-width="1.5" />
+          <rect x="78" y="22" width="24" height="260" rx="12" fill="#f4f4f5" stroke="#9aa2ac" stroke-width="1.5" />
+          <rect x="79" y="258" width="22" height="28" fill="#f4f4f5" />
+          <rect x="85" y="28" width="10" height="260" rx="5" fill="#e5e8ec" />
+
+          <circle id="thermoBulb" class="thermo-bulb" cx="90" cy="296" r="16.5" fill="#9aa2ac" />
+          <rect id="thermoColumn" class="thermo-column" x="86" y="264" width="8" height="32" rx="4" fill="#9aa2ac" />
+          <circle cx="84.5" cy="290.5" r="4" fill="#ffffff" opacity="0.32" />
+
+          <g id="thermoPointer" class="thermo-pointer" transform="translate(0, 264)" opacity="0">
+            <line x1="77" y1="0" x2="103" y2="0" stroke="#14181c" stroke-width="1.5" />
+            <polygon points="71,-4 77,0 71,4" fill="#14181c" />
+            <polygon points="109,-4 103,0 109,4" fill="#14181c" />
+          </g>
+        </svg>
+
+        <div class="thermo-footnote">
+          <span id="thermoStateLabel" class="thermo-state-label">Sin lectura activa</span>
+          <span id="thermoStateDetail" class="thermo-state-detail">Escala visual graduada cada 10 °C con marcas en 0 °C y 100 °C.</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="page-footer">
+    <div class="footer-inner">
+      <span>Servidor local en Python (puerto 3000)</span>
+      <span>Cero absoluto: −273.15 °C equivale a 0 K</span>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const frmConversor = document.getElementById("frmConversor");
+      const txtGradosCelsius = document.getElementById("txtGradosCelsius");
+      const inputHousing = document.getElementById("inputHousing");
+      const lblGradosFahrenheit = document.getElementById("lblGradosFahrenheit");
+      const lblGradosKelvin = document.getElementById("lblGradosKelvin");
+      const lblFormulaFahrenheit = document.getElementById("lblFormulaFahrenheit");
+      const lblFormulaKelvin = document.getElementById("lblFormulaKelvin");
+      const lblRegimen = document.getElementById("lblRegimen");
+      const btnConvertir = document.getElementById("btnConvertir");
+      const statusMessage = document.getElementById("statusMessage");
+      const presetButtons = Array.from(document.querySelectorAll(".preset-btn"));
+
+      const scaleTicks = document.getElementById("scaleTicks");
+      const thermoColumn = document.getElementById("thermoColumn");
+      const thermoBulb = document.getElementById("thermoBulb");
+      const thermoPointer = document.getElementById("thermoPointer");
+      const thermoStateLabel = document.getElementById("thermoStateLabel");
+      const thermoStateDetail = document.getElementById("thermoStateDetail");
+
+      const historyEmpty = document.getElementById("historyEmpty");
+      const historyTable = document.getElementById("historyTable");
+      const historyBody = document.getElementById("historyBody");
+      const btnLimpiarHistorial = document.getElementById("btnLimpiarHistorial");
+
+      const MIN_SCALE_C = -50;
+      const MAX_SCALE_C = 150;
+      const TOP_Y = 32;
+      const BOTTOM_Y = 252;
+      const BULB_ANCHOR_Y = 296;
+      const ABSOLUTE_ZERO_C = -273.15;
+
+      const API_URL = window.location.protocol === "file:" ? "http://localhost:3000" : "/";
+      const sessionHistory = [];
+
+      function celsiusToY(celsius) {
+        const clamped = Math.max(MIN_SCALE_C, Math.min(MAX_SCALE_C, celsius));
+        const ratio = (clamped - MIN_SCALE_C) / (MAX_SCALE_C - MIN_SCALE_C);
+        return BOTTOM_Y - ratio * (BOTTOM_Y - TOP_Y);
+      }
+
+      function formatNumber(value) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) return String(value);
+        const formatted = Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.?0+$/, "");
+        return formatted.replace("-", "−");
+      }
+
+      function renderThermometerTicks() {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const fragment = document.createDocumentFragment();
+
+        for (let c = MIN_SCALE_C; c <= MAX_SCALE_C; c += 10) {
+          const y = celsiusToY(c);
+          const isMajor = c % 50 === 0;
+          const isFreezing = c === 0;
+          const isBoiling = c === 100;
+
+          let strokeColor = isMajor ? "#4c545d" : "#9aa2ac";
+          if (isFreezing) strokeColor = "#0d5e96";
+          if (isBoiling) strokeColor = "#b41b2b";
+
+          const leftLine = document.createElementNS(svgNS, "line");
+          leftLine.setAttribute("x1", isMajor ? "61" : "68");
+          leftLine.setAttribute("x2", "75");
+          leftLine.setAttribute("y1", String(y));
+          leftLine.setAttribute("y2", String(y));
+          leftLine.setAttribute("stroke", strokeColor);
+          leftLine.setAttribute("stroke-width", isMajor ? "1.5" : "1");
+          fragment.appendChild(leftLine);
+
+          const rightLine = document.createElementNS(svgNS, "line");
+          rightLine.setAttribute("x1", "105");
+          rightLine.setAttribute("x2", isMajor ? "119" : "112");
+          rightLine.setAttribute("y1", String(y));
+          rightLine.setAttribute("y2", String(y));
+          rightLine.setAttribute("stroke", strokeColor);
+          rightLine.setAttribute("stroke-width", isMajor ? "1.5" : "1");
+          fragment.appendChild(rightLine);
+
+          if (isMajor) {
+            const labelC = document.createElementNS(svgNS, "text");
+            labelC.setAttribute("x", "56");
+            labelC.setAttribute("y", String(y + 4));
+            labelC.setAttribute("text-anchor", "end");
+            labelC.setAttribute("font-family", "Barlow Semi Condensed, sans-serif");
+            labelC.setAttribute("font-size", "12");
+            labelC.setAttribute("font-weight", isFreezing || isBoiling ? "700" : "500");
+            labelC.setAttribute("fill", isFreezing ? "#0d5e96" : isBoiling ? "#b41b2b" : "#3a4149");
+            labelC.textContent = `${formatNumber(c)}°`;
+            fragment.appendChild(labelC);
+
+            const f = Math.round(c * 1.8 + 32);
+            const labelF = document.createElementNS(svgNS, "text");
+            labelF.setAttribute("x", "124");
+            labelF.setAttribute("y", String(y + 4));
+            labelF.setAttribute("text-anchor", "start");
+            labelF.setAttribute("font-family", "Barlow Semi Condensed, sans-serif");
+            labelF.setAttribute("font-size", "12");
+            labelF.setAttribute("font-weight", isFreezing || isBoiling ? "700" : "500");
+            labelF.setAttribute("fill", isFreezing ? "#0d5e96" : isBoiling ? "#b41b2b" : "#3a4149");
+            labelF.textContent = `${formatNumber(f)}°`;
+            fragment.appendChild(labelF);
+          }
+        }
+
+        scaleTicks.appendChild(fragment);
+      }
+
+      function classifyThermalState(celsius) {
+        if (celsius < ABSOLUTE_ZERO_C) {
+          return {
+            regime: "cold",
+            regimeLabel: "Bajo cero absoluto",
+            waterState: "Fuera de rango físico",
+            detail: "Inferior a −273.15 °C (límite teórico de 0 K).",
+            fluidColor: "#0d5e96"
+          };
+        }
+        if (celsius <= 0) {
+          return {
+            regime: "cold",
+            regimeLabel: celsius === 0 ? "Punto de congelación" : "Régimen bajo cero",
+            waterState: celsius === 0 ? "Transición sólido / líquido" : "Sólido (hielo)",
+            detail: celsius < MIN_SCALE_C
+              ? `Por debajo de la columna visual (−50 °C); lectura digital exacta.`
+              : "Agua en fase sólida a presión atmosférica estándar (1 atm).",
+            fluidColor: "#0d5e96"
+          };
+        }
+        if (celsius < 100) {
+          const isHot = celsius >= 40;
+          return {
+            regime: isHot ? "hot" : "temperate",
+            regimeLabel: isHot ? "Temperatura elevada" : "Rango templado",
+            waterState: "Líquido",
+            detail: "Agua en fase líquida a presión atmosférica estándar (1 atm).",
+            fluidColor: "#b41b2b"
+          };
+        }
+        return {
+          regime: "hot",
+          regimeLabel: celsius === 100 ? "Punto de ebullición" : "Alta temperatura",
+          waterState: celsius === 100 ? "Transición líquido / vapor" : "Gas (vapor)",
+          detail: celsius > MAX_SCALE_C
+            ? `Por encima de la columna visual (150 °C); lectura digital exacta.`
+            : "Agua en fase gaseosa a presión atmosférica estándar (1 atm).",
+          fluidColor: "#b41b2b"
+        };
+      }
+
+      function setStatus(message, tone = "neutral") {
+        statusMessage.textContent = message;
+        statusMessage.dataset.tone = tone;
+      }
+
+      function syncPresetHighlight(currentValue) {
+        presetButtons.forEach((btn) => {
+          const presetVal = Number(btn.dataset.celsius);
+          const isMatch = Number.isFinite(currentValue) && presetVal === currentValue;
+          btn.setAttribute("aria-pressed", String(isMatch));
+        });
+      }
+
+      function updateThermometer(celsius, thermal) {
+        const topY = celsiusToY(celsius);
+        const height = Math.max(12, BULB_ANCHOR_Y - topY);
+
+        thermoColumn.setAttribute("y", topY.toFixed(1));
+        thermoColumn.setAttribute("height", height.toFixed(1));
+        thermoColumn.setAttribute("fill", thermal.fluidColor);
+        thermoBulb.setAttribute("fill", thermal.fluidColor);
+
+        thermoPointer.setAttribute("transform", `translate(0, ${topY.toFixed(1)})`);
+        thermoPointer.setAttribute("opacity", "1");
+
+        thermoStateLabel.textContent = `${formatNumber(celsius)} °C (${thermal.waterState})`;
+        thermoStateDetail.textContent = thermal.detail;
+      }
+
+      function renderHistory() {
+        if (sessionHistory.length === 0) {
+          historyEmpty.hidden = false;
+          historyTable.hidden = true;
+          btnLimpiarHistorial.hidden = true;
+          historyBody.innerHTML = "";
+          return;
+        }
+
+        historyEmpty.hidden = true;
+        historyTable.hidden = false;
+        btnLimpiarHistorial.hidden = false;
+
+        historyBody.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+
+        sessionHistory.forEach((entry) => {
+          const tr = document.createElement("tr");
+
+          const tdC = document.createElement("td");
+          tdC.className = "num";
+          tdC.textContent = `${formatNumber(entry.celsius)} °C`;
+
+          const tdF = document.createElement("td");
+          tdF.className = "num";
+          tdF.textContent = `${formatNumber(entry.fahrenheit)} °F`;
+
+          const tdK = document.createElement("td");
+          tdK.className = "num";
+          tdK.textContent = `${formatNumber(entry.kelvin)} K`;
+
+          const tdState = document.createElement("td");
+          tdState.textContent = entry.waterState;
+
+          tr.append(tdC, tdF, tdK, tdState);
+          fragment.appendChild(tr);
+        });
+
+        historyBody.appendChild(fragment);
+      }
+
+      async function convertirCelsius(valorCelsius) {
+        inputHousing.classList.remove("is-invalid");
+        txtGradosCelsius.removeAttribute("aria-invalid");
+
+        btnConvertir.disabled = true;
+        btnConvertir.textContent = "Convirtiendo...";
+        setStatus("Consultando servidor en localhost:3000...", "neutral");
+
+        try {
+          const respuesta = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ celsius: valorCelsius })
+          });
+
+          const resp = await respuesta.json();
+
+          if (!respuesta.ok || resp.error) {
+            setStatus(resp.error || "El servidor rechazó la solicitud de conversión.", "error");
+            inputHousing.classList.add("is-invalid");
+            txtGradosCelsius.setAttribute("aria-invalid", "true");
+            return;
+          }
+
+          const fahrenheit = resp.fahrenheit ?? resp.grados;
+          const kelvin = resp.kelvin;
+          const thermal = classifyThermalState(valorCelsius);
+
+          lblGradosFahrenheit.textContent = `${formatNumber(fahrenheit)} °F`;
+          lblGradosFahrenheit.classList.remove("is-idle");
+          lblFormulaFahrenheit.textContent = `${formatNumber(valorCelsius)} × 1.8 + 32 = ${formatNumber(fahrenheit)} °F`;
+
+          if (kelvin !== undefined) {
+            lblGradosKelvin.textContent = `${formatNumber(kelvin)} K`;
+            lblGradosKelvin.classList.remove("is-idle");
+            lblFormulaKelvin.textContent = `${formatNumber(valorCelsius)} + 273.15 = ${formatNumber(kelvin)} K`;
+          }
+
+          lblRegimen.textContent = thermal.regimeLabel;
+          lblRegimen.dataset.regime = thermal.regime;
+
+          updateThermometer(valorCelsius, thermal);
+          syncPresetHighlight(valorCelsius);
+
+          if (valorCelsius < ABSOLUTE_ZERO_C) {
+            setStatus("Conversión matemática completada. Aviso: el valor está por debajo del cero absoluto (−273.15 °C).", "warn");
+          } else {
+            setStatus(`Conversión completada para ${formatNumber(valorCelsius)} °C.`, "ok");
+          }
+
+          sessionHistory.unshift({
+            celsius: valorCelsius,
+            fahrenheit,
+            kelvin,
+            waterState: thermal.waterState
+          });
+          if (sessionHistory.length > 6) {
+            sessionHistory.pop();
+          }
+          renderHistory();
+        } catch (error) {
+          setStatus("No se pudo conectar con el servidor en localhost:3000. Verifica que server.py esté activo.", "error");
+        } finally {
+          btnConvertir.disabled = false;
+          btnConvertir.textContent = "Convertir";
+        }
+      }
+
+      frmConversor.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const raw = txtGradosCelsius.value.trim();
+        const parsed = raw === "" ? NaN : Number(raw);
+        const valorCelsius = parsed === 0 ? 0 : parsed;
+
+        if (Number.isNaN(valorCelsius) || !Number.isFinite(valorCelsius)) {
+          inputHousing.classList.add("is-invalid");
+          txtGradosCelsius.setAttribute("aria-invalid", "true");
+          setStatus("Ingresa un número válido en grados Celsius antes de convertir.", "error");
+          txtGradosCelsius.focus();
+          return;
+        }
+
+        await convertirCelsius(valorCelsius);
+      });
+
+      txtGradosCelsius.addEventListener("input", () => {
+        inputHousing.classList.remove("is-invalid");
+        txtGradosCelsius.removeAttribute("aria-invalid");
+        const val = txtGradosCelsius.value.trim();
+        syncPresetHighlight(val === "" ? NaN : Number(val));
+      });
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const valor = Number(btn.dataset.celsius);
+          txtGradosCelsius.value = String(valor);
+          convertirCelsius(valor);
+        });
+      });
+
+      btnLimpiarHistorial.addEventListener("click", () => {
+        sessionHistory.length = 0;
+        renderHistory();
+        setStatus("Registro de sesión limpiado.", "neutral");
+      });
+
+      renderThermometerTicks();
+    });
+  </script>
+</body>
+
+</html>
