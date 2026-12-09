@@ -4,6 +4,8 @@ Repositorio de prácticas, tareas, parciales y proyectos desarrollados en **Prog
 
 Cada actividad o módulo del curso está organizado en su propia rama.
 
+EL PROYECTO FINAL NO ESTA EN EL REPO POR QUE ESTA EN UN REPO PRIVADO, POR TEMAS DE SEGURIDAD AL SER UN PROYECTO DE LA ALCALDIA DE USULUTAN
+
 ## Ramas del repositorio
 
 | Rama | Descripción | Contenido principal |
